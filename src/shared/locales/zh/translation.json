@@ -1,10 +1,11 @@
 {
   "app": {
-    "name": "AI词典",
+    "name": "AiLex",
     "loading": "加载中…"
   },
   "nav": {
     "dictionary": "词典",
+    "wordbook": "单词本",
     "statistics": "统计",
     "settings": "设置"
   },
@@ -57,6 +58,25 @@
     "errors": {
       "dictionary": "无法查询词典，请稍后再试。"
     },
+    "tabs": {
+      "definition": "释义",
+      "examples": "例句",
+      "memory_tip": "记忆方法",
+      "language": "语言",
+      "tap_see_cn": "点击查看中文",
+      "tap_see_en": "点击查看英文"
+    },
+    "flip_card": {
+      "hint_cn": "点击查看中文释义",
+      "hint_en": "点击查看英文释义"
+    },
+    "mnemonic": {
+      "title": "记忆方法",
+      "generate": "生成记忆技巧",
+      "regenerate": "重新生成",
+      "generating": "正在生成记忆技巧…",
+      "error": "暂时无法生成记忆技巧。"
+    },
     "word_summary": {
       "word_forms": "词形",
       "third_person": "第三人称",
@@ -71,10 +91,7 @@
       "stop_pronunciation": "停止发音",
       "audio_error": "无法播放发音，请稍后再试。",
       "audio_not_configured": "请在 设置 → 音频 中配置 Fish Audio API Key 后再播放发音。",
-      "add_to_anki": "保存到 Anki",
-      "anki_success": "已保存卡片到 Anki。",
-      "anki_error": "无法添加到 Anki，请稍后再试。",
-      "anki_not_configured": "请先在 设置 → Anki 中配置 AnkiConnect 地址和牌组。"
+      "add_to_wordbook": "添加到单词本"
     }
   },
   "statistics": {
@@ -134,7 +151,6 @@
       "language": "语言",
       "llm": "大语言模型",
       "audio": "音频",
-      "anki": "Anki",
       "dictionary": "词典",
       "keyboard": "键盘",
       "about": "关于"
@@ -146,7 +162,8 @@
         "label": "模式",
         "light": "浅色",
         "system": "跟随系统",
-        "dark": "深色"
+        "dark": "深色",
+        "black": "夜间"
       },
       "accent": {
         "label": "强调色",
@@ -160,7 +177,7 @@
         "title": "桌面集成",
         "description": "控制托盘图标、Dock 图标以及应用是否随系统启动。",
         "tray_label": "显示托盘图标",
-        "startup_label": "开机后自动启动 AIctionary",
+        "startup_label": "开机后自动启动 AiLex",
         "dock_label": "显示 Dock / 任务栏图标"
       }
     },
@@ -236,29 +253,6 @@
         "helper": "留空则使用默认语音。"
       }
     },
-    "anki": {
-      "title": "AnkiConnect",
-      "description": "通过 AnkiConnect 插件把精心整理的卡片直接同步到牌组。",
-      "api_url": {
-        "label": "API 地址",
-        "placeholder": "http://127.0.0.1:8765",
-        "helper": "默认地址为 http://127.0.0.1:8765，如有自定义端口请在此修改。"
-      },
-      "deck": {
-        "label": "牌组名称",
-        "placeholder": "AIctionary",
-        "helper": "卡片会保存到该牌组，可填写已有或新建的牌组名称。"
-      },
-      "card_theme": {
-        "label": "卡片主题",
-        "placeholder": "选择卡片主题",
-        "helper": "决定导入 Anki 后卡片显示为浅色还是深色。",
-        "options": {
-          "light": "浅色",
-          "dark": "深色"
-        }
-      }
-    },
     "dictionary": {
       "cache": {
         "title": "缓存管理",
@@ -294,7 +288,10 @@
         "redownload_error": "重新下载缓存失败。",
         "show_error": "打开目录失败。",
         "clear_success": "缓存路径已清除。"
-      }
+      },
+      "definition_language_label": "释义语言",
+      "definition_language_zh": "中文",
+      "definition_language_en": "英文"
     },
     "keyboard": {
       "shortcuts": {
@@ -336,7 +333,130 @@
     }
   },
   "common": {
-    "theme_toggle": "切换主题"
+    "theme_toggle": "切换主题",
+    "create": "创建",
+    "cancel": "取消",
+    "delete": "删除",
+    "save": "保存",
+    "done": "完成"
+  },
+  "wordbook": {
+    "title": "单词本",
+    "total_entries": "个单词",
+    "import": "导入",
+    "review": "复习",
+    "notebooks": "单词本",
+    "all_notebooks": "全部",
+    "new_notebook": "新建单词本",
+    "new_notebook_desc": "创建一个新单词本来分类管理单词。",
+    "notebook_name": "名称",
+    "notebook_desc": "描述（可选）",
+    "delete_notebook": "删除单词本",
+    "delete_notebook_desc": "确定要删除「{{name}}」吗？其中的单词将移至默认单词本。",
+    "tags": "标签",
+    "search_placeholder": "搜索单词、标签或笔记…",
+    "mastery_filter": "掌握度",
+    "all_levels": "全部等级",
+    "clear_filters": "清除筛选",
+    "empty_state": "单词本为空。查词后点击收藏按钮添加单词，或从 Excel 导入。",
+    "word": "单词",
+    "notebook_short": "单词本",
+    "note": "笔记",
+    "entry_removed": "已删除「{{word}}」",
+    "edit_entry_desc": "编辑单词的掌握度、标签和笔记",
+    "add_title": "添加到单词本",
+    "add_button": "添加",
+    "added_success": "「{{word}}」已添加到单词本",
+    "tags_placeholder": "用逗号分隔多个标签",
+    "note_placeholder": "写点什么…",
+    "import_title": "从 Excel/CSV 导入",
+    "import_desc": "上传包含单词列表的 Excel 或 CSV 文件。",
+    "import_drop": "点击或拖拽上传文件",
+    "import_formats": "支持 .xlsx, .xls, .csv",
+    "import_parsing": "正在解析文件…",
+    "import_preview": "共 {{count}} 行，预览前 20 行",
+    "import_more_rows": "还有 {{count}} 行…",
+    "import_button": "确认导入",
+    "importing": "正在导入…",
+    "import_done": "导入完成",
+    "imported_count": "成功导入 {{count}} 个单词",
+    "skipped_count": "跳过 {{count}} 个重复单词",
+    "import_parse_error": "解析文件失败，请检查文件格式",
+    "streak_days": "天连续复习",
+    "due_today": "今天到期",
+    "already_in_wordbook": "该单词已在所选单词本中",
+    "select_all": "全选",
+    "selected_count": "已选 {{count}} 个",
+    "delete_selected": "删除选中",
+    "bulk_delete_title": "确认删除",
+    "bulk_delete_desc": "确定要删除选中的 {{count}} 个单词吗？此操作不可撤销。",
+    "bulk_deleted": "已删除 {{count}} 个单词",
+    "note_short": "笔记",
+    "no_def": "缺释义",
+    "no_def_count": "个缺释义",
+    "supplement_defs": "补充释义",
+    "generating_defs": "生成中...",
+    "generating_defs_title": "正在生成释义",
+    "generating_defs_desc": "已为 {{current}} / {{total}} 个单词生成释义",
+    "defs_generated": "释义生成完成：成功 {{success}} 个，失败 {{failed}} 个",
+    "ai_enrich": {
+      "title": "AI 批量增强",
+      "features": "生成内容",
+      "mnemonic": "记忆技巧",
+      "mnemonic_desc": "谐音、画面、故事联想，帮助快速记住单词",
+      "roots": "词根词缀",
+      "roots_desc": "拆解前缀、词根、后缀，说明每部分含义",
+      "scope": "处理范围",
+      "scope_missing": "仅缺失的",
+      "scope_all": "全部单词",
+      "words_count": "共 {{count}} 个单词待处理",
+      "start": "开始生成（{{count}} 个）",
+      "run_again": "重新生成",
+      "stop": "停止",
+      "processing": "正在处理 {{word}}…",
+      "done": "完成 — 成功 {{succeeded}} 个，失败 {{failed}} 个"
+    },
+    "due_date": {
+      "today": "今天",
+      "tomorrow": "明天",
+      "days_later": "{{count}}天后"
+    }
+  },
+  "review": {
+    "loading": "正在加载单词卡片…",
+    "finished": "复习完成！",
+    "finished_desc": "本次复习了 {{count}} 个单词",
+    "back": "返回",
+    "restart": "再来一轮",
+    "no_cards": "没有可复习的单词",
+    "tap_to_flip": "点击卡片查看释义",
+    "tap_to_hide": "点击隐藏释义",
+    "no_definition": "暂无释义（请先在词典中查询）",
+    "rate_mastery": "你掌握这个单词了吗？",
+    "skip": "跳过",
+    "all_caught_up": "全部完成！",
+    "all_caught_up_desc": "今天没有到期的卡片，共收藏了 {{count}} 个单词",
+    "remaining_due": "还有 {{count}} 张卡片到期",
+    "continue": "继续复习",
+    "how_well": "你掌握这个单词了吗？",
+    "your_note": "你的笔记",
+    "flip_to_rate": "点击卡片查看释义，然后评分",
+    "interval": "间隔 {{days}} 天",
+    "tap_or_space": "点击或按空格显示释义",
+    "tap_to_flip_cn": "点击或按空格查看中文释义",
+    "tap_to_flip_en": "点击或按空格查看英文释义",
+    "generating": "AI 正在生成释义…",
+    "generated": "已生成「{{word}}」的释义",
+    "generate_with_llm": "用 AI 补充释义",
+    "configure_llm": "在设置中配置 LLM 后可自动补充释义",
+    "again": "不认识",
+    "again_desc": "明天再复习",
+    "hard": "模糊",
+    "hard_desc": "间隔不变",
+    "good": "认识",
+    "good_desc": "间隔延长",
+    "keyboard_hint": "空格显示 → 空格翻转 → q（认识）/ w（模糊）/ e（不认识）",
+    "memory_tip": "记忆方法"
   },
   "download": {
     "dialog": {

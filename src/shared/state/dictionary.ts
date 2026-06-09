@@ -8,7 +8,7 @@ export const isGeneratingFromLlmAtom = atom(false);
 export const generatingModelAtom = atom<string | null>(null);
 
 export const queryHistoryAtom = atomWithStorage<QueryRecord[]>(
-  "aictionary-query-history",
+  "ailex-query-history",
   []
 );
 

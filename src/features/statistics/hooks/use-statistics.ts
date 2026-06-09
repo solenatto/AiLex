@@ -19,7 +19,7 @@ export function useStatistics() {
     try {
       // Show save dialog
       const filePath = await save({
-        defaultPath: "aictionary_learned_words.txt",
+        defaultPath: "ailex_learned_words.txt",
         filters: [
           {
             name: "Text Files",
@@ -58,7 +58,7 @@ export function useStatistics() {
     try {
       // Show save dialog
       const filePath = await save({
-        defaultPath: "aictionary_query_metrics.csv",
+        defaultPath: "ailex_query_metrics.csv",
         filters: [
           {
             name: "CSV Files",

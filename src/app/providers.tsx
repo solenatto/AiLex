@@ -6,8 +6,7 @@ import { AppearanceSync } from "@/app/appearance-sync";
 import { AudioSync } from "@/app/audio-sync";
 import { DictionaryCacheSync } from "@/app/dictionary-cache-sync";
 import { SystemSync } from "@/app/system-sync";
-import { AnkiSync } from "@/app/anki-sync";
-
+import { WordbookMigrationSync } from "@/app/wordbook-migration-sync";
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <JotaiProvider>
@@ -15,13 +14,14 @@ export function AppProviders({ children }: PropsWithChildren) {
         attribute="class"
         defaultTheme="system"
         enableSystem
-        storageKey="aictionary-theme"
+        themes={["light", "dark", "black"]}
+        storageKey="ailex-theme"
       >
         <AppearanceSync />
         <AudioSync />
-        <AnkiSync />
         <DictionaryCacheSync />
         <SystemSync />
+        <WordbookMigrationSync />
         {children}
         <Toaster position="bottom-center" />
       </NextThemeProvider>

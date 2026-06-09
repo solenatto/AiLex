@@ -1,14 +1,12 @@
-# Aictionary
+# AiLex
 
 快速且异常好用的词典 App，基于 **Tauri 2 + React**，提供本地离线词库和可选大模型释义，专注于「查词体验」这件小事。
-
-<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/47b0208f-7f4b-45c6-9215-446b53755500" />
 
 
 ## 功能特性
 
 - **详细易懂的中文释义**  
-  基于开源英汉词库和自定义处理，释义不仅给出“意思”，还尽量解释用法、语境和常见搭配。
+  基于开源英汉词库和自定义处理，释义不仅给出"意思"，还尽量解释用法、语境和常见搭配。
 
 - **快速离线查询**  
   常用高频词会预先缓存到本地，即使离线也能秒开释义；词库更新通过 GitHub Release 一键下载。
@@ -35,31 +33,31 @@
 
 前往项目的 **Releases 页面**，每次发布都会为不同平台生成对应安装包，命名规则统一为：
 
-`Aictionary-[version]_[os]_[arch].[extension]`
+`AiLex-[version]_[os]_[arch].[extension]`
 
 #### macOS
 
 1. 下载对应架构的 `.dmg` 文件；
-2. 打开 dmg，将 `Aictionary` 拖入 `Applications` 即可；
+2. 打开 dmg，将 `AiLex` 拖入 `Applications` 即可；
 3. 首次运行如遇到 Gatekeeper 提示，可在「系统设置 → 隐私与安全性」中允许打开。
 
 > [!IMPORTANT]
-> 如果提示「应用损坏」之类的，请运行 `xattr -cr /Applications/Aictionary-[版本]_[架构].app` （注意根据版本号修改命令的文件名）
+> 如果提示「应用损坏」之类的，请运行 `xattr -cr /Applications/AiLex.app`
 
 #### Windows
 
 1. 优先下载 `.msi` 安装包；若 Release 中只有 `.exe`，则下载该安装器；
 2. 双击运行并按提示完成安装；
-3. 安装完成后可在开始菜单中搜索 `Aictionary` 启动。
+3. 安装完成后可在开始菜单中搜索 `AiLex` 启动。
 
 #### Linux（AppImage）
 
-1. 下载 `.AppImage` 文件，例如 `Aictionary-0.1.0_linux_x86_64.AppImage`；
+1. 下载 `.AppImage` 文件，例如 `AiLex-0.1.0_linux_x86_64.AppImage`；
 2. 赋予可执行权限并运行：
 
    ```bash
-   chmod +x Aictionary-0.1.0_linux_x86_64.AppImage
-   ./Aictionary-0.1.0_linux_x86_64.AppImage
+   chmod +x AiLex-0.1.0_linux_x86_64.AppImage
+   ./AiLex-0.1.0_linux_x86_64.AppImage
    ```
 
 > 初次使用，建议在「设置 → 词典与 LLM」中：
@@ -68,7 +66,7 @@
 
 ### Fish Audio 语音播放配置
 
-AIctionary 支持通过 [Fish Audio](https://fish.audio/) 生成更自然的 TTS 发音用于单词朗读。开启方式：
+AiLex 支持通过 [Fish Audio](https://fish.audio/) 生成更自然的 TTS 发音用于单词朗读。开启方式：
 
 1. 在 Fish Audio 控制台创建或获取 API Key；
 2. 打开应用内「设置 → 音频」，填写：
@@ -77,24 +75,9 @@ AIctionary 支持通过 [Fish Audio](https://fish.audio/) 生成更自然的 TTS
    - **Reference ID（可选）**：若有自定义语音克隆，可填对应的 reference_id；留空则使用官方默认女声；
 3. 保存设置后，重新在单词卡片中点击喇叭按钮，会自动：
    - 先检查是否已有缓存音频；
-   - 若无缓存，则调用 Fish Audio 生成语音并写入 `~/Library/Application Support/com.ahpx.aictionary-re/audio/`（macOS，Windows/Linux 路径类似），下次播放直接走缓存。
+   - 若无缓存，则调用 Fish Audio 生成语音并写入本地缓存，下次播放直接走缓存。
 
 > **注意**：Fish Audio API Key 会被写入设备本地的设置存储，不会上传到网络，请自行妥善保管与刷新密钥。
-
-
-### 与 Anki 同步卡片（AnkiConnect）
-
-AIctionary 可以把任意单词卡片一键推送到桌面版 Anki，生成排版统一、含中英释义/例句/对比分析的双语卡片。依赖的是社区常用的 [AnkiConnect](https://foosoft.net/projects/anki-connect/) 插件，因此在使用前请确保：
-
-1. **已在 Anki 中安装并启用 AnkiConnect**，并保持 Anki 客户端开启；
-2. 在 AIctionary 内打开「设置 → Anki」，填入：
-   - **API 地址**（默认 `http://127.0.0.1:8765`，除非你修改过插件端口）；
-   - **牌组名称**：可以填现有牌组或新名称（若不存在会自动创建）；
-   - **卡片主题**：选择导出的卡片是浅色或深色背景；
-3. 配置完成后，回到单词详情卡片，点击发音按钮旁的 **“保存到 Anki”**（书签图标）即可写入卡片；
-4. 每张卡片会生成 Front/Back 两个面，包含：单词、音标、简洁释义、词形、详解及例句、词义比较等内容，同时自动附加 `aictionary` 标签。
-
-如果牌组尚未存在，应用会先调用 AnkiConnect 创建；写入失败时会在应用内弹出 toast，方便重新尝试。
 
 ---
 
@@ -178,12 +161,6 @@ bun tauri build
 
 - `src-tauri/target/release/bundle/`
 
-GitHub Actions 会在 CI 中对 macOS / Windows / Linux 分别执行构建，并将这些文件重命名为：
-
-- `Aictionary-[version]_[os]_[arch].[extension]`
-
-然后自动上传到 GitHub Release。
-
 ---
 
 ## 反馈与贡献
@@ -199,4 +176,4 @@ GitHub Actions 会在 CI 中对 macOS / Windows / Linux 分别执行构建，并
 
 ---
 
-感谢使用 Aictionary，愿它能让你的查词过程更轻松一点点。
+感谢使用 AiLex，愿它能让你的查词过程更轻松一点点。

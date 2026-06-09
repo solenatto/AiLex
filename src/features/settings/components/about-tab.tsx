@@ -16,7 +16,7 @@ export function AboutTab() {
   const { t } = useTranslation();
   const { settings } = useSettings();
   const [appVersion, setAppVersion] = useState(settings.about.version);
-  const [appName, setAppName] = useState("AIctionary");
+  const [appName, setAppName] = useState("AiLex");
 
   useEffect(() => {
     getVersion()
@@ -24,7 +24,7 @@ export function AboutTab() {
       .catch(() => setAppVersion(settings.about.version));
     getName()
       .then(setAppName)
-      .catch(() => setAppName("AIctionary"));
+      .catch(() => setAppName("AiLex"));
   }, [settings.about.version]);
 
   return (

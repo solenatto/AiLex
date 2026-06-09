@@ -58,7 +58,7 @@ const languageOptions = [
 
 export function AppearanceTab() {
   const { t } = useTranslation();
-  const { settings, updateTheme, updateLanguage, updateSystem } = useSettings();
+  const { settings, updateTheme, updateLanguage, updateSystem, updateDictionary } = useSettings();
 
   return (
     <div className="grid gap-6">
@@ -83,7 +83,7 @@ export function AppearanceTab() {
               onValueChange={(value) => {
                 if (!value) return;
                 updateTheme({
-                  mode: value as "system" | "light" | "dark",
+                  mode: value as "system" | "light" | "dark" | "black",
                 });
               }}
               className="w-fit rounded-lg  bg-transparent"
@@ -96,6 +96,9 @@ export function AppearanceTab() {
               </ToggleGroupItem>
               <ToggleGroupItem value="dark">
                 {t("settings.appearance.mode.dark")}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="black">
+                {t("settings.appearance.mode.black")}
               </ToggleGroupItem>
             </ToggleGroup>
           </div>
@@ -137,7 +140,7 @@ export function AppearanceTab() {
             {t("settings.language.description")}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4">
           <div className="space-y-2">
             <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
               {t("settings.language.label")}
@@ -155,6 +158,23 @@ export function AppearanceTab() {
                     {t(option.labelKey)}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+              {t("settings.dictionary.definition_language_label")}
+            </label>
+            <Select
+              value={settings.dictionary.definitionLanguage}
+              onValueChange={(value) => updateDictionary({ definitionLanguage: value as "zh" | "en" })}
+            >
+              <SelectTrigger className="w-[200px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="zh">{t("settings.dictionary.definition_language_zh")}</SelectItem>
+                <SelectItem value="en">{t("settings.dictionary.definition_language_en")}</SelectItem>
               </SelectContent>
             </Select>
           </div>

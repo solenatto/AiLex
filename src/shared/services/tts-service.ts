@@ -255,6 +255,61 @@ export async function playFishTts(
   };
 }
 
+export async function playSystemTts(text: string): Promise<PlayTtsResult> {
+  if (!window.speechSynthesis) {
+    throw new Error("Speech synthesis is not supported in this environment.");
+  }
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.95;
+  utterance.pitch = 1;
+
+  // Try to pick a decent English voice
+  const voices = window.speechSynthesis.getVoices();
+  const enVoice = voices.find(
+    (v) => v.lang.startsWith("en") && (v.name.includes("Samantha") || v.name.includes("Karen") || v.name.includes("Google"))
+  ) || voices.find((v) => v.lang.startsWith("en"));
+  if (enVoice) {
+    utterance.voice = enVoice;
+  }
+
+  const dummyAudio = new Audio();
+  let settled = false;
+
+  const completion = new Promise<TtsCompleteEvent>((resolve, reject) => {
+    utterance.onend = () => {
+      if (settled) return;
+      settled = true;
+      resolve({
+        requestId: `system:${text}`,
+        totalBytes: 0,
+        cacheFilePath: "",
+        format: "wav",
+      });
+    };
+    utterance.onerror = (e) => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(`Speech synthesis failed: ${e.error}`));
+    };
+  });
+
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+
+  return {
+    audio: dummyAudio,
+    completion,
+    stop: async () => {
+      if (!settled) {
+        settled = true;
+        window.speechSynthesis.cancel();
+      }
+    },
+  };
+}
+
 export async function playCachedAudio(
   filePath: string
 ): Promise<PlayTtsResult> {

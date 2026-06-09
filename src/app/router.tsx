@@ -8,6 +8,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "./layout";
+import { ErrorBoundary } from "./error-boundary";
 import { Button } from "@/components/ui/button";
 
 const MainPage = lazy(() =>
@@ -23,21 +24,33 @@ const StatisticsPage = lazy(() =>
     default: module.StatisticsPage,
   }))
 );
+const WordbookPage = lazy(() =>
+  import("@/features/wordbook").then((module) => ({
+    default: module.WordbookPage,
+  }))
+);
+const ReviewPage = lazy(() =>
+  import("@/features/wordbook/review").then((module) => ({
+    default: module.ReviewPage,
+  }))
+);
 
 function SuspenseBoundary({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
 
   return (
-    <Suspense
-      fallback={
-        <div className="flex flex-1 items-center justify-center gap-2 text-muted-foreground">
-          <Loader2 className="size-5 animate-spin" />
-          {t("app.loading")}
-        </div>
-      }
-    >
-      {children}
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense
+        fallback={
+          <div className="flex flex-1 items-center justify-center gap-2 text-muted-foreground">
+            <Loader2 className="size-5 animate-spin" />
+            {t("app.loading")}
+          </div>
+        }
+      >
+        {children}
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -83,6 +96,22 @@ const router = createHashRouter(
         element={
           <SuspenseBoundary>
             <StatisticsPage />
+          </SuspenseBoundary>
+        }
+      />
+      <Route
+        path="wordbook"
+        element={
+          <SuspenseBoundary>
+            <WordbookPage />
+          </SuspenseBoundary>
+        }
+      />
+      <Route
+        path="wordbook/review"
+        element={
+          <SuspenseBoundary>
+            <ReviewPage />
           </SuspenseBoundary>
         }
       />

@@ -33,11 +33,6 @@ export function DictionaryCacheSync() {
   const [incompleteDialogOpen, setIncompleteDialogOpen] = useState(false);
   const [entryCount, setEntryCount] = useState<number | null>(null);
 
-  // Help verify that this component is actually mounting and running.
-  useEffect(() => {
-    console.log("[DictionaryCacheSync] Mounted with settings:", settings);
-  }, [settings]);
-
   useEffect(() => {
     let cancelled = false;
 
@@ -47,74 +42,37 @@ export function DictionaryCacheSync() {
 
         if (!cachePath) {
           const defaultPath = await invoke<string>("get_default_dictionary_path");
-          if (cancelled || !defaultPath) {
-            return;
-          }
+          if (cancelled || !defaultPath) return;
 
           cachePath = defaultPath;
-
           updateDictionary((prev) => {
-            if (prev.cachePath) {
-              return prev;
-            }
-            return {
-              ...prev,
-              cachePath: defaultPath,
-            };
+            if (prev.cachePath) return prev;
+            return { ...prev, cachePath: defaultPath };
           });
         }
 
-        if (cancelled || !cachePath) {
-          return;
-        }
+        if (cancelled || !cachePath) return;
 
         setResolvedCachePath(cachePath);
-        console.log("[DictionaryCacheSync] Using cache path:", cachePath);
 
         // Check if cache actually has dictionary files at all.
         const cacheExists = await invoke<boolean>("check_dictionary_cache_exists", {
           cachePath,
         });
-        console.log(
-          "[DictionaryCacheSync] Cache existence check:",
-          cachePath,
-          "exists?",
-          cacheExists
-        );
 
         if (!cancelled) {
           if (!cacheExists) {
-            // No cache or no JSON files found – treat as 0 entries and prompt user.
-            console.log(
-              "[DictionaryCacheSync] No dictionary entries found at cache path; treating as 0."
-            );
             setEntryCount(0);
             setIncompleteDialogOpen(true);
             return;
           }
 
-          // Cache exists, check if it looks complete (enough entries).
+          // Cache exists — check if it looks complete (enough entries).
           try {
-            const count = await invoke<number>("count_dictionary_entries", {
-              cachePath,
-            });
-            console.log(
-              "[DictionaryCacheSync] Dictionary entry count at cache path:",
-              cachePath,
-              "=>",
-              count
-            );
-
-            if (count <= MIN_FULL_DICTIONARY_ENTRIES) {
-              console.log(
-                "[DictionaryCacheSync] Cache considered incomplete (<= ",
-                MIN_FULL_DICTIONARY_ENTRIES,
-                "entries)."
-              );
+            const count = await invoke<number>("count_dictionary_entries", { cachePath });
+            if (count < MIN_FULL_DICTIONARY_ENTRIES) {
               setEntryCount(count);
               setIncompleteDialogOpen(true);
-            } else {
-              console.log("[DictionaryCacheSync] Cache considered complete.");
             }
           } catch (error) {
             console.warn("Failed to check dictionary entry count:", error);
@@ -133,18 +91,15 @@ export function DictionaryCacheSync() {
   }, [settings.dictionary.cachePath, updateDictionary]);
 
   const handleDownloadSuccess = () => {
-    const timestamp = new Date().toISOString();
-    updateDictionary({ lastUpdated: timestamp });
+    updateDictionary({ lastUpdated: new Date().toISOString() });
   };
 
   const handleConfirmRedownload = async () => {
-    if (!resolvedCachePath) {
-      return;
-    }
+    if (!resolvedCachePath) return;
 
     try {
       const release = await getLatestDictionaryRelease();
-      const normalizedPath = resolvedCachePath.replace(/[\/\\]+$/, "");
+      const normalizedPath = resolvedCachePath.replace(/[/\\]+$/, "");
       const lastSlashIndex = Math.max(
         normalizedPath.lastIndexOf("/"),
         normalizedPath.lastIndexOf("\\")
@@ -153,21 +108,13 @@ export function DictionaryCacheSync() {
         lastSlashIndex > 0
           ? normalizedPath.substring(0, lastSlashIndex)
           : normalizedPath;
-      const zipFileName = "open-english-dictionary.zip";
-      const zipPath = `${parentDir}/${zipFileName}`;
 
       const options: DownloadOptions = {
         url: release.downloadUrl,
-        filePath: zipPath,
+        filePath: `${parentDir}/open-english-dictionary.zip`,
         maxRetries: 3,
         extractAfterDownload: true,
         extractTo: parentDir,
-        onComplete: (result) => {
-          console.log("Dictionary re-downloaded:", result);
-        },
-        onExtractComplete: () => {
-          console.log("Dictionary re-extracted successfully");
-        },
       };
 
       setDownloadOptions(options);

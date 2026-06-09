@@ -71,6 +71,24 @@ export async function queryDictionary(
   }
 }
 
+export async function suggestDictionary(
+  prefix: string,
+  cachePath: string
+): Promise<string[]> {
+  const trimmedPrefix = prefix.trim();
+  const trimmedCachePath = cachePath.trim();
+  if (trimmedPrefix.length < 2 || !trimmedCachePath) return [];
+  try {
+    return await invoke<string[]>("dictionary_suggest", {
+      prefix: trimmedPrefix,
+      cache_path: trimmedCachePath,
+      cachePath: trimmedCachePath,
+    });
+  } catch {
+    return [];
+  }
+}
+
 export async function writeDictionaryEntry(
   definition: WordDefinition,
   cachePath: string

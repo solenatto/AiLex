@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDictionarySearch } from "@/features/main/hooks/use-dictionary-search";
 import { ComparisonList } from "@/features/main/components/comparison-list";
-import { DefinitionsList } from "@/features/main/components/definitions-list";
+import { DefinitionFlipCard } from "@/features/main/components/definition-flip-card";
 import { SearchForm } from "@/features/main/components/search-form";
 import { WordSummaryCard } from "@/features/main/components/word-summary";
 
@@ -11,17 +11,10 @@ export function MainPage() {
   const { isSearching, isGeneratingFromLlm, generatingModel, result, search } = useDictionarySearch();
   const searchFormRef = useRef<{ focusInput: () => void }>(null);
 
-  // When a global "new-query" shortcut is triggered, the layout dispatches
-  // a window-level event that we listen for here to focus the search box.
   useEffect(() => {
-    const handleFocusSearch = () => {
-      searchFormRef.current?.focusInput();
-    };
-
+    const handleFocusSearch = () => searchFormRef.current?.focusInput();
     window.addEventListener("focus-search-input", handleFocusSearch);
-    return () => {
-      window.removeEventListener("focus-search-input", handleFocusSearch);
-    };
+    return () => window.removeEventListener("focus-search-input", handleFocusSearch);
   }, []);
 
   return (
@@ -34,9 +27,7 @@ export function MainPage() {
           initialValue={result?.word}
         />
         {!result && !isGeneratingFromLlm && (
-          <p className="text-muted-foreground text-sm">
-            {t("main.empty_state")}
-          </p>
+          <p className="text-muted-foreground text-sm">{t("main.empty_state")}</p>
         )}
       </div>
 
@@ -50,11 +41,9 @@ export function MainPage() {
       )}
 
       {result && !isGeneratingFromLlm && (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           <WordSummaryCard definition={result} />
-          <div className="flex flex-col gap-4">
-            <DefinitionsList definition={result} />
-          </div>
+          <DefinitionFlipCard definition={result} />
           <ComparisonList definition={result} />
         </div>
       )}

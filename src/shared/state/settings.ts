@@ -5,7 +5,7 @@ import { AppSettings } from "@/shared/types/settings";
 export const defaultSettings: AppSettings = {
   theme: {
     mode: "system",
-    accent: "blue",
+    accent: "green",
   },
   language: "en",
   llm: {
@@ -18,14 +18,10 @@ export const defaultSettings: AppSettings = {
     model: "s1",
     voiceId: "",
   },
-  anki: {
-    apiUrl: "http://127.0.0.1:8765",
-    deckName: "AIctionary",
-    cardTheme: "light",
-  },
   dictionary: {
     cachePath: "",
     lastUpdated: null,
+    definitionLanguage: "zh",
   },
   keyboard: {
     quickQuery: "Mod+Enter",
@@ -44,7 +40,7 @@ export const defaultSettings: AppSettings = {
 };
 
 export const settingsAtom = atomWithStorage<AppSettings>(
-  "aictionary-settings",
+  "ailex-settings",
   defaultSettings
 );
 

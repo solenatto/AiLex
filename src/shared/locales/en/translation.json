@@ -1,10 +1,11 @@
 {
   "app": {
-    "name": "AIctionary",
+    "name": "AiLex",
     "loading": "Loading…"
   },
   "nav": {
     "dictionary": "Dictionary",
+    "wordbook": "Wordbook",
     "statistics": "Statistics",
     "settings": "Settings"
   },
@@ -57,6 +58,25 @@
     "errors": {
       "dictionary": "Unable to query the dictionary. Please try again later."
     },
+    "tabs": {
+      "definition": "Definition",
+      "examples": "Examples",
+      "memory_tip": "Memory tip",
+      "language": "Language",
+      "tap_see_cn": "Tap to see Chinese",
+      "tap_see_en": "Tap to see English"
+    },
+    "flip_card": {
+      "hint_cn": "Tap to see Chinese",
+      "hint_en": "Tap to see English"
+    },
+    "mnemonic": {
+      "title": "Memory tip",
+      "generate": "Generate tip",
+      "regenerate": "Regenerate",
+      "generating": "Generating memory tip…",
+      "error": "Could not generate a memory tip."
+    },
     "word_summary": {
       "word_forms": "Word forms",
       "third_person": "3rd person singular",
@@ -71,10 +91,7 @@
       "stop_pronunciation": "Stop pronunciation",
       "audio_error": "Couldn't play the pronunciation. Please try again.",
       "audio_not_configured": "Configure an API key in Settings → Audio to play this pronunciation.",
-      "add_to_anki": "Save to Anki",
-      "anki_success": "Card saved to Anki.",
-      "anki_error": "Couldn't add this word to Anki. Please try again.",
-      "anki_not_configured": "Set your AnkiConnect address and deck in Settings → Anki first."
+      "add_to_wordbook": "Add to Wordbook"
     }
   },
   "statistics": {
@@ -134,7 +151,6 @@
       "language": "Language",
       "llm": "LLM Providers",
       "audio": "Audio",
-      "anki": "Anki",
       "dictionary": "Dictionary",
       "keyboard": "Keyboard",
       "about": "About"
@@ -146,7 +162,8 @@
         "label": "Mode",
         "light": "Light",
         "system": "System",
-        "dark": "Dark"
+        "dark": "Dark",
+        "black": "Black"
       },
       "accent": {
         "label": "Accent Color",
@@ -158,9 +175,9 @@
       },
       "desktop": {
         "title": "Desktop integration",
-        "description": "Control the tray icon, dock icon, and whether AIctionary starts automatically.",
+        "description": "Control the tray icon, dock icon, and whether AiLex starts automatically.",
         "tray_label": "Show tray icon",
-        "startup_label": "Start AIictionary at login",
+        "startup_label": "Start AiLex at login",
         "dock_label": "Show dock/taskbar icon"
       }
     },
@@ -236,29 +253,6 @@
         "helper": "Leave empty to use the default system voice."
       }
     },
-    "anki": {
-      "title": "AnkiConnect",
-      "description": "Send curated cards directly to your deck via the AnkiConnect plugin.",
-      "api_url": {
-        "label": "API address",
-        "placeholder": "http://127.0.0.1:8765",
-        "helper": "Default AnkiConnect endpoint. Change it only if you use a custom address."
-      },
-      "deck": {
-        "label": "Deck name",
-        "placeholder": "AIctionary",
-        "helper": "Cards are saved into this deck. You can pick any existing or new deck."
-      },
-      "card_theme": {
-        "label": "Card theme",
-        "placeholder": "Select card theme",
-        "helper": "Choose whether cards render with a light or dark canvas.",
-        "options": {
-          "light": "Light",
-          "dark": "Dark"
-        }
-      }
-    },
     "dictionary": {
       "cache": {
         "title": "Cache management",
@@ -294,7 +288,10 @@
         "redownload_error": "Failed to re-download cache.",
         "show_error": "Failed to open directory.",
         "clear_success": "Cache path cleared."
-      }
+      },
+      "definition_language_label": "Definition Language",
+      "definition_language_zh": "Chinese",
+      "definition_language_en": "English"
     },
     "keyboard": {
       "shortcuts": {
@@ -336,7 +333,130 @@
     }
   },
   "common": {
-    "theme_toggle": "Toggle theme"
+    "theme_toggle": "Toggle theme",
+    "create": "Create",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "save": "Save",
+    "done": "Done"
+  },
+  "wordbook": {
+    "title": "Wordbook",
+    "total_entries": "words",
+    "import": "Import",
+    "review": "Review",
+    "notebooks": "Notebooks",
+    "all_notebooks": "All",
+    "new_notebook": "New Notebook",
+    "new_notebook_desc": "Create a new notebook to organize your words.",
+    "notebook_name": "Name",
+    "notebook_desc": "Description (optional)",
+    "delete_notebook": "Delete Notebook",
+    "delete_notebook_desc": "Are you sure you want to delete '{{name}}'? Words will be moved to the default notebook.",
+    "tags": "Tags",
+    "search_placeholder": "Search words, tags, or notes…",
+    "mastery_filter": "Mastery",
+    "all_levels": "All levels",
+    "clear_filters": "Clear filters",
+    "empty_state": "Wordbook is empty. Add words from search results or import from Excel.",
+    "word": "Word",
+    "notebook_short": "Notebook",
+    "note": "Note",
+    "entry_removed": "Removed '{{word}}'",
+    "edit_entry_desc": "Edit mastery, tags, and notes",
+    "add_title": "Add to Wordbook",
+    "add_button": "Add",
+    "added_success": "{{word}} added to wordbook",
+    "tags_placeholder": "Separate tags with commas",
+    "note_placeholder": "Write something…",
+    "import_title": "Import from Excel/CSV",
+    "import_desc": "Upload an Excel or CSV file with a list of words.",
+    "import_drop": "Click or drag to upload",
+    "import_formats": "Supports .xlsx, .xls, .csv",
+    "import_parsing": "Parsing file…",
+    "import_preview": "{{count}} rows total, previewing first 20",
+    "import_more_rows": "{{count}} more rows…",
+    "import_button": "Import",
+    "importing": "Importing…",
+    "import_done": "Import complete",
+    "imported_count": "Successfully imported {{count}} words",
+    "skipped_count": "Skipped {{count}} duplicates",
+    "import_parse_error": "Failed to parse file, please check the format",
+    "streak_days": "day streak",
+    "due_today": "due",
+    "already_in_wordbook": "This word is already in the selected notebook",
+    "select_all": "Select All",
+    "selected_count": "{{count}} selected",
+    "delete_selected": "Delete Selected",
+    "bulk_delete_title": "Confirm Deletion",
+    "bulk_delete_desc": "Are you sure you want to delete {{count}} selected words? This cannot be undone.",
+    "bulk_deleted": "Deleted {{count}} words",
+    "note_short": "Note",
+    "no_def": "No def",
+    "no_def_count": "missing defs",
+    "supplement_defs": "Supplement Definitions",
+    "generating_defs": "Generating...",
+    "generating_defs_title": "Generating Definitions",
+    "generating_defs_desc": "Generated {{current}} / {{total}} definitions",
+    "defs_generated": "Done: {{success}} succeeded, {{failed}} failed",
+    "ai_enrich": {
+      "title": "AI enrichment",
+      "features": "Features",
+      "mnemonic": "Memory tips",
+      "mnemonic_desc": "Rhymes, imagery, or story hooks to remember each word",
+      "roots": "Word roots & affixes",
+      "roots_desc": "Break down prefix, root, suffix with brief explanations",
+      "scope": "Scope",
+      "scope_missing": "Missing only",
+      "scope_all": "All words",
+      "words_count": "{{count}} words to process",
+      "start": "Generate for {{count}} words",
+      "run_again": "Run again",
+      "stop": "Stop",
+      "processing": "Processing {{word}}…",
+      "done": "Done — {{succeeded}} succeeded, {{failed}} failed"
+    },
+    "due_date": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "days_later": "In {{count}} days"
+    }
+  },
+  "review": {
+    "loading": "Loading flashcards…",
+    "finished": "Review complete!",
+    "finished_desc": "Reviewed {{count}} words this session",
+    "back": "Back",
+    "restart": "Start over",
+    "no_cards": "No words to review",
+    "tap_to_flip": "Tap card to reveal definition",
+    "tap_to_hide": "Tap to hide",
+    "no_definition": "No definition yet (query the word in dictionary first)",
+    "rate_mastery": "How well do you know this word?",
+    "skip": "Skip",
+    "all_caught_up": "All caught up!",
+    "all_caught_up_desc": "No cards due today. You have {{count}} words in your wordbook.",
+    "remaining_due": "{{count}} cards still due",
+    "continue": "Continue",
+    "how_well": "How well did you know this?",
+    "your_note": "Your note",
+    "flip_to_rate": "Flip the card to see the definition, then rate",
+    "interval": "{{days}}d interval",
+    "tap_or_space": "Tap or press Space to reveal",
+    "tap_to_flip_cn": "Tap or press Space to see Chinese",
+    "tap_to_flip_en": "Tap or press Space to see English",
+    "generating": "AI is generating definition…",
+    "generated": "Definition generated for '{{word}}'",
+    "generate_with_llm": "Generate with AI",
+    "configure_llm": "Configure LLM in settings to auto-generate",
+    "again": "Again",
+    "again_desc": "Review tomorrow",
+    "hard": "Hard",
+    "hard_desc": "Keep interval",
+    "good": "Good",
+    "good_desc": "Increase interval",
+    "keyboard_hint": "Space to reveal → Space to flip → q (know) / w (fuzzy) / e (again)",
+    "memory_tip": "Memory tip"
   },
   "download": {
     "dialog": {

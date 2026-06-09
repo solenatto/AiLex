@@ -11,6 +11,7 @@ import {
   setCurrentResultAtom,
 } from "@/shared/state/dictionary";
 import { settingsAtom } from "@/shared/state/settings";
+import { addWordbookEntryAtom } from "@/shared/state/wordbook";
 import {
   queryDictionary,
   DictionaryQueryError,
@@ -31,6 +32,7 @@ export function useDictionarySearch() {
   const [result] = useAtom(currentResultAtom);
   const setResult = useSetAtom(setCurrentResultAtom);
   const [settings] = useAtom(settingsAtom);
+  const [, addEntry] = useAtom(addWordbookEntryAtom);
 
   const search = useCallback(
     async (word: string) => {
@@ -47,6 +49,8 @@ export function useDictionarySearch() {
           settings.dictionary.cachePath
         );
         setResult({ result: definition, word: normalized });
+        // Auto-add to wordbook on successful lookup
+        addEntry({ word: normalized, tags: [], note: "" });
       } catch (error) {
         if (
           error instanceof DictionaryQueryError &&
@@ -76,6 +80,8 @@ export function useDictionarySearch() {
             toast.success(
               t("main.llm.success", { model: settings.llm.model })
             );
+            // Auto-add to wordbook after LLM generation
+            addEntry({ word: normalized, tags: [], note: "" });
             try {
               await writeDictionaryEntry(
                 aiDefinition,
@@ -115,6 +121,7 @@ export function useDictionarySearch() {
       setIsSearching,
       setIsGeneratingFromLlm,
       setGeneratingModel,
+      addEntry,
       settings.dictionary.cachePath,
       settings.llm,
       t,

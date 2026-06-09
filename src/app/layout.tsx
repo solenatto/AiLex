@@ -1,6 +1,6 @@
 import { Outlet, NavLink, useNavigate } from "react-router";
-import { BookOpenText, LineChart, Settings } from "lucide-react";
-import { ReactNode, useEffect } from "react";
+import { BookOpenText, BookMarked, LineChart, Settings } from "lucide-react";
+import { useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -11,13 +11,14 @@ import { useGlobalShortcuts } from "@/shared/hooks/use-global-shortcuts";
 type NavItem = {
   to: string;
   labelKey: string;
-  icon: ReactNode;
+  icon: React.ComponentType<{ className?: string }>;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/", labelKey: "nav.dictionary", icon: <BookOpenText className="size-4" /> },
-  { to: "/statistics", labelKey: "nav.statistics", icon: <LineChart className="size-4" /> },
-  { to: "/settings", labelKey: "nav.settings", icon: <Settings className="size-4" /> },
+  { to: "/", labelKey: "nav.dictionary", icon: BookOpenText },
+  { to: "/wordbook", labelKey: "nav.wordbook", icon: BookMarked },
+  { to: "/statistics", labelKey: "nav.statistics", icon: LineChart },
+  { to: "/settings", labelKey: "nav.settings", icon: Settings },
 ];
 
 export function AppLayout() {
@@ -60,7 +61,7 @@ export function AppLayout() {
     <div className="bg-background text-foreground flex min-h-screen flex-col">
       <header className="border-b">
         <nav className="mx-auto flex h-14 w-full max-w-6xl items-center justify-center gap-1 px-4 text-sm font-medium">
-          {NAV_ITEMS.map(({ to, labelKey, icon }) => (
+          {NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -68,12 +69,12 @@ export function AppLayout() {
                 cn(
                   "hover:bg-muted/60 focus-visible:ring-ring inline-flex items-center gap-2 rounded-md px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
                   isActive
-                    ? "bg-muted text-primary"
+                    ? "bg-muted text-orange-600"
                     : "text-muted-foreground"
                 )
               }
             >
-              {icon}
+              <Icon className="size-4" />
               {t(labelKey)}
             </NavLink>
           ))}

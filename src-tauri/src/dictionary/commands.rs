@@ -1,11 +1,16 @@
 use std::fs;
 use tauri::{AppHandle, Manager};
 
+use super::ecdict;
 use super::types::{UpsertDictionaryEntryArgs, WordDefinition};
 use super::utils::resolve_cache_dir;
 
 /// Query the dictionary for a word definition.
-/// Reads from the cache directory at {cache_path}/{word}.json
+///
+/// Fallback chain:
+/// 1. ECDICT SQLite database (fast, offline, 760K+ entries)
+/// 2. Local JSON cache (previously LLM-generated entries)
+/// 3. Return NOT_FOUND error (frontend will call LLM)
 #[tauri::command]
 pub fn dictionary_query(word: String, cache_path: String) -> Result<WordDefinition, String> {
     let word = word.trim();
@@ -20,19 +25,34 @@ pub fn dictionary_query(word: String, cache_path: String) -> Result<WordDefiniti
     }
 
     let cache_dir = resolve_cache_dir(cache_path)?;
-    let file_path = cache_dir.join(format!("{}.json", word.to_lowercase()));
 
-    if !file_path.exists() {
-        return Err(format!("Word '{}' not found in dictionary", word));
+    // 1. Try ECDICT SQLite first (fast offline lookup for words)
+    let db_path = cache_dir.join("stardict.db");
+    if ecdict::ecdict_db_exists(&db_path) {
+        match ecdict::query_ecdict(&db_path, word) {
+            Ok(Some(definition)) => return Ok(definition),
+            Ok(None) => {
+                // Not found in ECDICT, continue to JSON cache
+            }
+            Err(err) => {
+                // SQLite error, log and continue to JSON cache
+                eprintln!("ECDICT query error for '{}': {}", word, err);
+            }
+        }
     }
 
-    let content = fs::read_to_string(&file_path)
-        .map_err(|err| format!("Failed to read dictionary file: {}", err))?;
+    // 2. Fallback to local JSON cache (previously LLM-generated entries)
+    let file_path = cache_dir.join(format!("{}.json", word.to_lowercase()));
+    if file_path.exists() {
+        let content = fs::read_to_string(&file_path)
+            .map_err(|err| format!("Failed to read dictionary file: {}", err))?;
+        let definition: WordDefinition = serde_json::from_str(&content)
+            .map_err(|err| format!("Failed to parse dictionary data: {}", err))?;
+        return Ok(definition);
+    }
 
-    let definition: WordDefinition = serde_json::from_str(&content)
-        .map_err(|err| format!("Failed to parse dictionary data: {}", err))?;
-
-    Ok(definition)
+    // 3. Nothing found
+    Err(format!("Word '{}' not found in dictionary", word))
 }
 
 /// Insert or update a dictionary entry in the cache.
@@ -78,8 +98,8 @@ pub fn get_default_dictionary_path(app: AppHandle) -> Result<String, String> {
     Ok(dict_path.to_string_lossy().into())
 }
 
-/// Check if the dictionary cache directory exists and contains JSON files.
-/// Returns true if at least one .json file is found, false otherwise.
+/// Check if the dictionary is available (ECDICT SQLite or JSON cache).
+/// Returns true if ECDICT db exists or at least one .json file is found.
 #[tauri::command]
 pub fn check_dictionary_cache_exists(cache_path: String) -> Result<bool, String> {
     let cache_path = cache_path.trim();
@@ -93,6 +113,13 @@ pub fn check_dictionary_cache_exists(cache_path: String) -> Result<bool, String>
         return Ok(false);
     }
 
+    // Check for ECDICT SQLite database
+    let db_path = cache_dir.join("stardict.db");
+    if db_path.is_file() {
+        return Ok(true);
+    }
+
+    // Fallback: check for JSON cache files
     let has_json_files = fs::read_dir(&cache_dir)
         .map_err(|err| err.to_string())?
         .filter_map(|entry| entry.ok())
@@ -108,8 +135,34 @@ pub fn check_dictionary_cache_exists(cache_path: String) -> Result<bool, String>
     Ok(has_json_files)
 }
 
-/// Count the number of dictionary entry files in the cache directory.
-/// Returns the number of `.json` files found directly under the cache path.
+/// Return up to 8 word suggestions for a given prefix.
+/// Requires the ECDICT SQLite database. Returns an empty list when the
+/// database is missing, the prefix is too short, or any error occurs.
+#[tauri::command]
+pub fn dictionary_suggest(prefix: String, cache_path: String) -> Result<Vec<String>, String> {
+    let prefix = prefix.trim();
+    let cache_path = cache_path.trim();
+
+    if prefix.len() < 2 || cache_path.is_empty() {
+        return Ok(vec![]);
+    }
+
+    let cache_dir = resolve_cache_dir(cache_path)?;
+    let db_path = cache_dir.join("stardict.db");
+
+    if !ecdict::ecdict_db_exists(&db_path) {
+        return Ok(vec![]);
+    }
+
+    ecdict::suggest_ecdict(&db_path, prefix, 8)
+        .map_err(|e| format!("Suggestion query failed: {}", e))
+}
+
+/// Count the number of dictionary entries.
+///
+/// Priority:
+/// 1. If ECDICT SQLite database exists, return the row count from the stardict table.
+/// 2. Otherwise, count `.json` files in the cache directory.
 #[tauri::command]
 pub fn count_dictionary_entries(cache_path: String) -> Result<u64, String> {
     let cache_path = cache_path.trim();
@@ -123,6 +176,28 @@ pub fn count_dictionary_entries(cache_path: String) -> Result<u64, String> {
         return Ok(0);
     }
 
+    // 1. Try ECDICT SQLite first
+    let db_path = cache_dir.join("stardict.db");
+    if db_path.is_file() {
+        match rusqlite::Connection::open(&db_path) {
+            Ok(conn) => {
+                match conn.query_row("SELECT COUNT(*) FROM stardict", [], |row| {
+                    let count: i64 = row.get(0)?;
+                    Ok(count as u64)
+                }) {
+                    Ok(count) => return Ok(count),
+                    Err(err) => {
+                        eprintln!("Failed to count ECDICT entries: {}", err);
+                    }
+                }
+            }
+            Err(err) => {
+                eprintln!("Failed to open ECDICT db for counting: {}", err);
+            }
+        }
+    }
+
+    // 2. Fallback: count JSON files
     let mut count: u64 = 0;
 
     let entries = fs::read_dir(&cache_dir).map_err(|err| err.to_string())?;

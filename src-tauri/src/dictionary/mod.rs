@@ -1,4 +1,5 @@
 pub mod commands;
+pub mod ecdict;
 mod types;
 mod utils;
 

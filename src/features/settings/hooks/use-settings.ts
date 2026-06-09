@@ -7,10 +7,6 @@ import {
   ThemePreference,
 } from "@/shared/types/settings";
 
-function normalizeCardTheme(value?: AppSettings["anki"]["cardTheme"]) {
-  return value === "dark" ? "dark" : "light";
-}
-
 export function useSettings() {
   const [storedSettings, setSettings] = useAtom(settingsAtom);
 
@@ -21,11 +17,6 @@ export function useSettings() {
       theme: { ...defaultSettings.theme, ...(current.theme ?? {}) },
       llm: { ...defaultSettings.llm, ...(current.llm ?? {}) },
       audio: { ...defaultSettings.audio, ...(current.audio ?? {}) },
-      anki: {
-        ...defaultSettings.anki,
-        ...(current.anki ?? {}),
-        cardTheme: normalizeCardTheme(current.anki?.cardTheme),
-      },
       dictionary: { ...defaultSettings.dictionary, ...(current.dictionary ?? {}) },
       keyboard: { ...defaultSettings.keyboard, ...(current.keyboard ?? {}) },
       about: { ...defaultSettings.about, ...(current.about ?? {}) },
@@ -149,30 +140,12 @@ export function useSettings() {
     [updateSettings]
   );
 
-  const updateAnki = useCallback(
-    (
-      changes:
-        | Partial<AppSettings["anki"]>
-        | ((prev: AppSettings["anki"]) => AppSettings["anki"])
-    ) => {
-      updateSettings((current) => ({
-        ...current,
-        anki:
-          typeof changes === "function"
-            ? changes(current.anki)
-            : { ...current.anki, ...changes },
-      }));
-    },
-    [updateSettings]
-  );
-
   return {
     settings,
     updateSettings,
     updateTheme,
     updateLlm,
     updateAudio,
-    updateAnki,
     updateDictionary,
     updateKeyboard,
     updateLanguage,

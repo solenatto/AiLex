@@ -33,7 +33,7 @@ fn set_tray_visibility(_app: tauri::AppHandle, _visible: bool) -> Result<(), Str
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
@@ -46,6 +46,12 @@ pub fn run() {
             }
         }))
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            {
+                // Hide from Dock — behave like a menu-bar-only app (e.g. DeepL).
+                app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            }
+
             #[cfg(desktop)]
             {
                 use tauri::WindowEvent;
@@ -74,6 +80,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             // Dictionary commands
             dictionary::dictionary_query,
+            dictionary::dictionary_suggest,
             dictionary::upsert_dictionary_entry,
             dictionary::get_default_dictionary_path,
             dictionary::check_dictionary_cache_exists,
@@ -96,6 +103,19 @@ pub fn run() {
             // Tray commands
             set_tray_visibility,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        #[cfg(target_os = "macos")]
+        {
+            use tauri::RunEvent;
+            if let RunEvent::Reopen { .. } = event {
+                if let Some(window) = app_handle.get_webview_window("main") {
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+            }
+        }
+    });
 }

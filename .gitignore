@@ -7,9 +7,23 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
+
+# Build output
 dist
 dist-ssr
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Local config
 *.local
 
 # Editor directories and files
@@ -22,3 +36,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# OS
+Thumbs.db
+
+# Private keys / certificates
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+
+# Dictionary cache (downloaded at runtime, not committed)
+dictionary/
+open-english-dictionary.zip
+
+# Local assets
+image*.png

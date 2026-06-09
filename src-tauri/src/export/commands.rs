@@ -25,7 +25,7 @@ pub fn export_learned_words(
         fs::write(&path_buf, content).map_err(|e| format!("Failed to write file: {}", e))?;
         path_buf
     } else {
-        write_to_downloads(&app, "aictionary_learned_words.txt", content)?
+        write_to_downloads(&app, "ailex_learned_words.txt", content)?
     };
 
     Ok(output_path.to_string_lossy().into())
@@ -59,7 +59,7 @@ pub fn export_query_metrics(
         fs::write(&path_buf, content).map_err(|e| format!("Failed to write file: {}", e))?;
         path_buf
     } else {
-        write_to_downloads(&app, "aictionary_query_metrics.csv", content)?
+        write_to_downloads(&app, "ailex_query_metrics.csv", content)?
     };
 
     Ok(output_path.to_string_lossy().into())

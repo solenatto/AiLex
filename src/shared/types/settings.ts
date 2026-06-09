@@ -1,6 +1,10 @@
+export type ThemeMode = "system" | "light" | "dark" | "black";
+
+export type ThemeAccent = "blue" | "purple" | "green" | "orange" | "rose";
+
 export type ThemePreference = {
-  mode: "system" | "light" | "dark";
-  accent: "blue" | "purple" | "green" | "orange" | "rose";
+  mode: ThemeMode;
+  accent: ThemeAccent;
 };
 
 export type LanguagePreference = "en" | "zh";
@@ -17,15 +21,12 @@ export type AudioSettings = {
   voiceId: string;
 };
 
-export type AnkiSettings = {
-  apiUrl: string;
-  deckName: string;
-  cardTheme: "light" | "dark";
-};
+export type DefinitionLanguage = "zh" | "en";
 
 export type DictionarySettings = {
   cachePath: string;
   lastUpdated: string | null;
+  definitionLanguage: DefinitionLanguage;
 };
 
 export type KeyboardShortcutSettings = {
@@ -53,7 +54,6 @@ export type AppSettings = {
   language: LanguagePreference;
   llm: LlmProvider;
   audio: AudioSettings;
-  anki: AnkiSettings;
   dictionary: DictionarySettings;
   keyboard: KeyboardShortcutSettings;
   about: AboutMetadata;

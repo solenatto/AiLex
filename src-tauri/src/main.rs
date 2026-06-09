@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    aictionary_re_lib::run()
+    ailex_lib::run()
 }
